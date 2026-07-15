@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>销售、文案、数据的 AI 工作原理 · 可视化课程</title>
+<meta name="description" content="考拉老师 AI 原理课完整可视化笔记：推理不是理解、上下文决定输出、引导提示词、架桥方法论、去 AI 味、总经理智能体、数据分析与销冠萃取。">
+<meta property="og:title" content="销售、文案、数据的 AI 工作原理 · 可视化课程">
+<meta property="og:description" content="从「把 AI 当人」到「不把 AI 当人」——一堂讲透 AI 底层原理与企业 AI 化落地的课。">
+<style>
+:root{
+  --bg:#faf7f1;
+  --card:#ffffff;
+  --ink:#26221d;
+  --ink2:#5c554b;
+  --ink3:#8a8175;
+  --accent:#c2410c;
+  --accent-soft:#fff1e6;
+  --teal:#0f766e;
+  --teal-soft:#e6f4f2;
+  --gold:#b45309;
+  --gold-soft:#fdf3e0;
+  --line:#e9e2d6;
+  --dark:#1e1b16;
+  --dark2:#2b2721;
+  --radius:16px;
+  --maxw:760px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  background:var(--bg);color:var(--ink);
+  line-height:1.85;font-size:16px;
+  -webkit-font-smoothing:antialiased;
+}
+/* ============ progress bar ============ */
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--gold));width:0;z-index:99;transition:width .1s}
+/* ============ hero ============ */
+.hero{
+  background:radial-gradient(1200px 600px at 70% -10%,#3d3428 0%,var(--dark) 55%);
+  color:#f5efe4;padding:64px 24px 56px;text-align:center;position:relative;overflow:hidden;
+}
+.hero::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Ccircle cx='1' cy='1' r='1' fill='%23ffffff' fill-opacity='0.05'/%3E%3C/svg%3E");pointer-events:none}
+.hero .tag{display:inline-block;border:1px solid rgba(245,239,228,.35);border-radius:100px;padding:4px 16px;font-size:12px;letter-spacing:.2em;color:#d8cdb8;margin-bottom:22px}
+.hero h1{font-size:clamp(26px,6vw,40px);line-height:1.35;font-weight:800;margin-bottom:14px}
+.hero h1 em{font-style:normal;color:#f5b263}
+.hero .sub{color:#bdb3a0;font-size:15px;max-width:560px;margin:0 auto 28px}
+.hero .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-size:13px}
+.hero .meta span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 14px;color:#e8dfcd}
+.hero .stages{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:34px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.hero .stages .st{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:10px 18px;border-radius:12px}
+.hero .stages .st small{display:block;font-weight:400;font-size:11px;color:#a99e89;margin-top:2px}
+.hero .stages .arrow{color:#f5b263;font-size:18px}
+/* ============ layout ============ */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+section.chapter{padding:52px 0 8px}
+.chap-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.chap-num{font-size:44px;font-weight:900;color:transparent;-webkit-text-stroke:1.5px var(--accent);line-height:1;font-family:Georgia,serif}
+.chap-head h2{font-size:clamp(21px,4.5vw,26px);font-weight:800}
+.chap-lede{color:var(--ink2);font-size:15px;margin:8px 0 26px;border-left:3px solid var(--accent);padding-left:14px}
+/* ============ cards & blocks ============ */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px;margin:18px 0;box-shadow:0 1px 3px rgba(80,60,20,.04)}
+.card h3{font-size:17px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h3 .ico{font-size:19px}
+.card p{margin:10px 0;color:var(--ink)}
+.card p.dim{color:var(--ink2);font-size:14.5px}
+.quote{
+  background:linear-gradient(135deg,var(--accent-soft),#fff);
+  border:1px solid #f6d9c3;border-radius:var(--radius);
+  padding:26px 24px 22px;margin:26px 0;position:relative;
+}
+.quote::before{content:"“";position:absolute;top:-6px;left:14px;font-size:64px;font-family:Georgia,serif;color:var(--accent);opacity:.35;line-height:1}
+.quote .q{font-size:18px;font-weight:700;line-height:1.7;color:#7c2d12}
+.quote .who{margin-top:10px;font-size:13px;color:var(--ink3)}
+/* prompt block */
+.prompt{background:var(--dark);border-radius:var(--radius);margin:20px 0;overflow:hidden;box-shadow:0 6px 20px rgba(30,27,22,.18)}
+.prompt .bar{display:flex;align-items:center;gap:8px;padding:11px 16px;background:var(--dark2);border-bottom:1px solid #3a352c}
+.prompt .bar .dot{width:10px;height:10px;border-radius:50%}
+.prompt .bar .t{font-size:12.5px;color:#b8ad97;margin-left:6px;flex:1}
+.prompt .bar button{background:#3d372e;color:#e8dfcd;border:0;border-radius:8px;font-size:12px;padding:4px 12px;cursor:pointer}
+.prompt .body{padding:18px 20px;color:#f0e9da;font-size:14.5px;line-height:1.95;white-space:pre-wrap}
+.prompt .body b{color:#f5b263;font-weight:700}
+/* two-column compare */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+@media(max-width:560px){.vs{grid-template-columns:1fr}}
+.vs .col{border-radius:var(--radius);padding:18px;border:1px solid var(--line);background:var(--card)}
+.vs .col.bad{border-color:#f3c6c6;background:#fdf6f5}
+.vs .col.good{border-color:#bfe0dc;background:#f4faf9}
+.vs .col .label{display:inline-block;font-size:12px;font-weight:700;border-radius:100px;padding:2px 12px;margin-bottom:10px}
+.vs .col.bad .label{background:#fbe3e3;color:#b91c1c}
+.vs .col.good .label{background:#d8efec;color:var(--teal)}
+.vs .col p{font-size:14.5px;margin:6px 0}
+/* probability bars */
+.bars{margin:18px 0}
+.bar-row{display:flex;align-items:center;gap:10px;margin:9px 0}
+.bar-row .name{width:92px;font-size:14px;text-align:right;flex-shrink:0}
+.bar-row .track{flex:1;background:#f0ebe0;border-radius:100px;height:26px;overflow:hidden}
+.bar-row .fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--accent),#f59e0b);display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:#fff;font-size:12px;font-weight:700;min-width:34px;width:0;transition:width 1.2s cubic-bezier(.2,.7,.3,1)}
+.bar-row.low .fill{background:#d6cbb8;color:#7a6f5c}
+/* steps / flow */
+.flow{margin:22px 0;position:relative}
+.flow .step{display:flex;gap:16px;padding:0 0 26px;position:relative}
+.flow .step::before{content:"";position:absolute;left:19px;top:42px;bottom:0;width:2px;background:var(--line)}
+.flow .step:last-child::before{display:none}
+.flow .n{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;box-shadow:0 0 0 5px var(--accent-soft)}
+.flow.teal .n{background:var(--teal);box-shadow:0 0 0 5px var(--teal-soft)}
+.flow .stc h4{font-size:16px;margin-bottom:4px}
+.flow .stc p{font-size:14.5px;color:var(--ink2)}
+.flow .stc .mini{display:inline-block;background:var(--gold-soft);color:var(--gold);font-size:12.5px;border-radius:8px;padding:2px 10px;margin-top:6px}
+/* chip grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0}
+.grid .g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid .g .em{font-size:24px;margin-bottom:6px;display:block}
+.grid .g h4{font-size:15px;margin-bottom:4px}
+.grid .g p{font-size:13.5px;color:var(--ink2);line-height:1.7}
+/* callout */
+.note{background:var(--teal-soft);border:1px solid #c4e2de;border-radius:14px;padding:16px 18px;margin:18px 0;font-size:14.5px;color:#134e4a}
+.note b{color:var(--teal)}
+.warn{background:#fef6e7;border:1px solid #f2ddb0;border-radius:14px;padding:16px 18px;margin:18px 0;font-size:14.5px;color:#78350f}
+/* table */
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;background:var(--card);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+th{background:#f4efe5;text-align:left;padding:11px 14px;font-size:13.5px;color:var(--ink2)}
+td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:top}
+td b{color:var(--accent)}
+/* bridge svg */
+.bridge{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 10px 6px;margin:20px 0;text-align:center}
+.bridge svg{width:100%;max-width:640px;height:auto}
+.bridge .cap{font-size:13px;color:var(--ink3);padding:8px 14px 12px}
+/* chapter nav */
+#toc-btn{position:fixed;right:18px;bottom:22px;z-index:60;width:52px;height:52px;border-radius:50%;background:var(--dark);color:#f5e9d0;border:0;font-size:20px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+#toc{position:fixed;right:18px;bottom:84px;z-index:60;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 48px rgba(40,30,10,.2);padding:10px;display:none;max-height:66vh;overflow:auto;width:230px}
+#toc.open{display:block}
+#toc a{display:block;padding:8px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:13.5px}
+#toc a:hover{background:var(--accent-soft)}
+#toc a b{color:var(--accent);font-family:Georgia,serif;margin-right:8px}
+/* divider between big parts */
+.part-divider{margin:60px 0 6px;text-align:center}
+.part-divider .pd{display:inline-block;background:var(--dark);color:#f5e9d0;border-radius:100px;padding:8px 26px;font-size:14px;font-weight:700;letter-spacing:.15em}
+/* golden quotes wall */
+.wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:22px 0}
+.wall .w{background:var(--dark);color:#efe6d2;border-radius:14px;padding:20px 18px;font-size:14.5px;line-height:1.8;position:relative}
+.wall .w::before{content:"❝";color:#f5b263;font-size:20px;display:block;margin-bottom:6px}
+footer{margin-top:70px;padding:36px 20px 60px;background:var(--dark);color:#9d937e;text-align:center;font-size:13px;line-height:2}
+footer b{color:#e8dfcd}
+.reveal{opacity:0;transform:translateY(18px);transition:all .7s cubic-bezier(.2,.7,.3,1)}
+.reveal.on{opacity:1;transform:none}
+mark{background:linear-gradient(transparent 60%,#fcd9a8 60%);padding:0 2px}
+.kw{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="tag">AI 原理 · 深度实战课</div>
+  <h1>销售、文案、数据的<br><em>AI 工作原理</em></h1>
+  <p class="sub">看似它很懂你、情商智商都很高——它只是尽力表演成一个人的样子。这堂课，讲透 AI 的底层原理，以及企业 AI 化真正的落地路径。</p>
+  <div class="meta">
+    <span>👩‍🏫 主讲 · 考拉老师</span>
+    <span>🗓 2026 年 6 月 25 日</span>
+    <span>⏱ 约 90 分钟</span>
+    <span>📄 依据课程逐字稿完整整理</span>
+  </div>
+  <div class="stages">
+    <div class="st">初级阶段<small>把 AI 当人</small></div>
+    <div class="arrow">➜</div>
+    <div class="st">三个月默契<small>知道它能做什么</small></div>
+    <div class="arrow">➜</div>
+    <div class="st" style="border-color:#f5b263;color:#f5b263">中后期<small>不要把 AI 当人</small></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= 00 背景 ================= -->
+<section class="chapter" id="c0">
+  <div class="chap-head"><div class="chap-num">00</div><h2>课程背景：为什么要讲「原理」</h2></div>
+  <p class="chap-lede">两三个月前有一波密集招生，现在一批客户已经走到最后一周、最后一期的关口。这节课是「责任范围外的交付」——多留一些东西，哪怕不报年度，也能拿回去自己用。</p>
+
+  <div class="card reveal">
+    <h3><span class="ico">🎓</span>学 AI 的三个阶段</h3>
+    <p><b>初级阶段（一年级）：</b>同学最常问的是「考拉老师，这个 AI 能不能帮我干这个？我想让它干，我该怎么说？」这时的答案永远是——<mark>你怎么问考拉老师、怎么问花花老师，你就怎么去问 AI</mark>。把 AI 当人，不是偷懒，是帮你养成习惯。</p>
+    <p><b>三个月后：</b>你和 AI 已经形成很高的默契，你知道它能做什么、不能做什么。</p>
+    <p><b>中后期（今天）：</b>开始扭转认识——<span class="kw">不要再把 AI 当人</span>。为什么前面花那么大心思教你们把 AI 当人，现在又不当人了？因为你现在要解决的问题，需要拓展边界。而拓展边界，必须从原理层面入手。</p>
+  </div>
+
+  <div class="quote reveal">
+    <div class="q">AI 看似很懂我、情商很高、智商很高——它只是尽力表演成像是一个人的样子。我们需要知道，它并不是人。</div>
+    <div class="who">—— 考拉老师 · 课程开场</div>
+  </div>
+
+  <div class="note reveal">🎯 <b>今天的培训目标：</b>讲清 AI 原理，同时把 <b>文案写作、销售、数据</b> 三个板块全部涉及一遍。</div>
+</section>
+
+<!-- ================= 01 推理原理 ================= -->
+<section class="chapter" id="c1">
+  <div class="chap-head"><div class="chap-num">01</div><h2>AI 的工作原理：推理，不是理解</h2></div>
+  <p class="chap-lede">课堂第一个互动实验：请在公屏上填空——「可爱的小＿＿」，你会填什么？</p>
+
+  <div class="card reveal">
+    <h3><span class="ico">🧪</span>课堂实验：「可爱的小＿＿」</h3>
+    <p class="dim">评论区的答案：小猫、小狗、小朋友、手办、小伙伴、小玩偶……刚才我们一起做的，其实就是 AI 每时每刻在做的工作——<b>推理</b>：我只拥有前面的字，我不拥有后面的字，但我通过概率去推演「下面该填什么」。</p>
+    <div class="bars">
+      <div class="bar-row"><div class="name">小猫 🐱</div><div class="track"><div class="fill" data-w="100">10%</div></div></div>
+      <div class="bar-row"><div class="name">小朋友 🧒</div><div class="track"><div class="fill" data-w="90">9%</div></div></div>
+      <div class="bar-row"><div class="name">小狗 🐶</div><div class="track"><div class="fill" data-w="80">8%</div></div></div>
+      <div class="bar-row low"><div class="name">玩偶/手办 🧸</div><div class="track"><div class="fill" data-w="8">0.0001%</div></div></div>
+    </div>
+    <p class="dim">所有可能性加起来是 100%——它是一个概率分布。AI 要做的事，就是默认把其中<mark>概率最高的</mark>填上去。这就叫<span class="kw">生成式</span>，这就是 AI 的底层逻辑。</p>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">📚</span>它真的「理解」可爱的小猫吗？</h3>
+    <p>不。它是基于互联网上大量的语料：「可爱的小＿」后面——</p>
+    <table>
+      <tr><th>语料指向</th><th>数量级（示意）</th></tr>
+      <tr><td>→ 小猫</td><td><b>3 亿条</b></td></tr>
+      <tr><td>→ 小狗</td><td><b>2 亿条</b></td></tr>
+      <tr><td>→ 小玩偶</td><td>约 1000 条</td></tr>
+      <tr><td>→ 小手办</td><td>约 1 万条</td></tr>
+    </table>
+    <p>它拥有<mark>比任何人都多的经验</mark>，形成了一个巨大的经验库，然后只是从经验库当中去「调」。它并没有真正地理解。</p>
+    <p class="dim">所以「AI 有没有灵魂」？以我们人类的定义来说，AI 不拥有灵魂——但也许 AI 对灵魂有了新的定义。</p>
+  </div>
+
+  <div class="quote reveal">
+    <div class="q">不存在所谓的「理解」，只有一个东西：推理。而推理是根据前文进行的——前面的字越多，就越约束了后面的不可能。</div>
+    <div class="who">—— 本课最核心的一句话</div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">💬</span>课堂彩蛋：你们现在可以把我当 AI</h3>
+    <p class="dim">「我的脑子也是一个混沌，很多东西都在里面，它需要被你们的评论所调用。AI 本身就拥有整个世界，我们从中拿出来什么——<mark>我们的这双手，才是决定产出物的关键</mark>。所以你们给我的反馈，决定我往哪个方向讲。」</p>
+  </div>
+</section>
+
+<!-- ================= 02 上下文 ================= -->
+<section class="chapter" id="c2">
+  <div class="chap-head"><div class="chap-num">02</div><h2>上下文决定一切</h2></div>
+  <p class="chap-lede">理解了「只有推理」这个原理之后，你的工作方法会发生什么变化？先看两组对照实验。</p>
+
+  <div class="vs reveal">
+    <div class="col bad">
+      <span class="label">❌ 模糊指令</span>
+      <p style="font-weight:700">「给我一个半年文案」</p>
+      <p>上下文如此之浅，以至于它背后有<b>无数种可能</b>。在 AI 眼里结果茫茫多，从中精准挑出你要的那一个，概率是多少？——大概率给你一个垃圾的东西。</p>
+    </div>
+    <div class="col good">
+      <span class="label">✅ 充分上下文</span>
+      <p style="font-weight:700">「给我写一个拜年文案」＋背景：</p>
+      <p>· 对象是<b>领导</b>，60 岁，已经退休<br>
+      · 想表达：即便您已经退了，我依然感谢您<br>
+      · 希望未来有事您还可以找我<br>
+      · 询问初三有没有空，有空我上门拜访</p>
+      <p>大量选项被「干掉」，它推理出你想要的答案的概率——<b>变高了</b>。</p>
+    </div>
+  </div>
+
+  <div class="note reveal">💬 <b>学员王敬业课堂发言（老师点赞）：</b>「所以企业要做底层知识沉淀，还是要做 RAG＋大模型，知识变成向量很重要。」</div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🧗</span>第二个实验：小偷从墙头＿＿了出去</h3>
+    <p>「小偷偷了东西，从墙头＿＿了出去。」——这个字大概率是什么？</p>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><div class="stc">
+        <h4>无前文 → 「翻」（约 95%）</h4>
+        <p>在经验库中，100 次「小偷偷了东西从墙头＿了出去」，可能 95 次都是「翻」。它不是纯搜索，是有蒸馏的，但本质是经验概率。</p>
+      </div></div>
+      <div class="step"><div class="n">2</div><div class="stc">
+        <h4>加前文「他是一个弹跳力很强的运动员」 → 「跳」概率大增</h4>
+        <p>有了上下文之后，「跳」在结果中的概率变高了。</p>
+      </div></div>
+      <div class="step"><div class="n">3</div><div class="stc">
+        <h4>再改前文「这是一个会飞的小朋友」 → 出现新概率「飞」</h4>
+        <p>但问题在于：会飞的话，他还需要从墙头出去吗？不需要。</p>
+        <span class="mini">Claude 的说法：大概率还是翻出去，有一定概率跳出去，也有小概率采用飞——飞的话它不会从墙头。</span>
+        <span class="mini">豆包的说法：直接告诉你「它飞得出去」。</span>
+      </div></div>
+    </div>
+    <p class="dim">连不同模型的「语言风格」都能从这个实验里看出来。这就是 AI 到底是怎么工作的——它其实只进行推理。</p>
+  </div>
+</section>
+
+<!-- ================= 03 引导提示词 ================= -->
+<section class="chapter" id="c3">
+  <div class="chap-head"><div class="chap-num">03</div><h2>引导提示词：让 AI 自己把需求提清楚</h2></div>
+  <p class="chap-lede">把原理应用到工作里。现在有一条任务：「给我 618 方案」——这是最基础的提示词。如果让 AI 沿着它直接推理，会得到什么？</p>
+
+  <div class="prompt reveal">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="t">引导提示词 · 关键一句</span><button data-copy>复制</button></div>
+    <div class="body">给我 618 方案。
+
+<b>你不要直接出，而是先向我说明你的理解，我会和你确认，确认之后再做。</b></div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🔁</span>这两者究竟有什么不同？</h3>
+    <p>当你要求的是「思路」时，它会先告诉你：「我打算 1、2、3……我需要你最好能给我一些东西：要 1、2、3……」——它自己拉出一份<b>清单</b>。</p>
+    <p>关键在下一轮：<mark>清单本身也在上下文里面</mark>。清单不是你给它的，是它自己生成的——但当清单被拉出来的那一刻，<span class="kw">清单本身就变成了你的需求、变成了你的上下文</span>。</p>
+    <p>思路对，你就直接说「执行」；不对，你告诉它哪里不对、这些材料你可以去看。这时它再去推 618 方案，它的「粮草」和资源就是这些东西。</p>
+  </div>
+
+  <div class="quote reveal">
+    <div class="q">你没有能力把 618 的方案提清楚，能不能让它自己去提？</div>
+    <div class="who">—— 引导提示词的本质</div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🤝</span>考拉老师的双模型工作流</h3>
+    <p>「我现在是 Codex 跟 Claude 都用。我的认知是：Claude 对商业分析和文案的推理能力更强，产出质量更好，推理出来的结果离我想要的更近（当然这个认知最近被推翻了一部分，另说）。所以——</p>
+    <div class="flow teal">
+      <div class="step"><div class="n">1</div><div class="stc"><h4>先把任务发给 Claude</h4><p>让它把思路、结构、要素理出来。</p></div></div>
+      <div class="step"><div class="n">2</div><div class="stc"><h4>把 Claude 理出来的东西复制给 Codex</h4><p>让 Codex 去干活——因为 Codex 活干得漂亮。</p></div></div>
+    </div>
+  </div>
+
+  <div class="quote reveal">
+    <div class="q">什么叫玩 AI？玩 AI，玩的就是上下文。</div>
+    <div class="who">—— 提示词的一切秘密</div>
+  </div>
+</section>
+
+<!-- ================= 04 元提示词 ================= -->
+<section class="chapter" id="c4">
+  <div class="chap-head"><div class="chap-num">04</div><h2>元提示词泄露：15 个字背后的 15000 字</h2></div>
+  <p class="chap-lede">「再跟你们说点『没用的』——未来说不定有用，说不定是个谈资。」前段时间的行业事件：Claude 新模型的元提示词（系统提示词）被泄露，可以在 GitHub 上搜到。</p>
+
+  <div class="card reveal">
+    <h3><span class="ico">🧅</span>什么是元提示词？</h3>
+    <p>你平时是接触不到「大模型」本体的——大模型外面有一层<b>壳</b>。所有从业者都知道这层元提示词的存在，但一直没人见过，直到它被扒了出来。</p>
+    <p>扒出来一看，里面写的是：</p>
+    <div class="grid">
+      <div class="g"><span class="em">🚫</span><h4>禁止类约定</h4><p>不可以被用于战争、制造杀伤性武器、生化等危害人体的东西；不可以输出色情、违背公序良俗的内容……</p></div>
+      <div class="g"><span class="em">🧭</span><h4>场景类约定</h4><p>当用户这样时，你应该那样；当用户需要什么时，你应该调用什么工具去搜索；当用户提出某类需求时，你的步骤是什么、不可以做什么……</p></div>
+    </div>
+  </div>
+
+  <div class="quote reveal">
+    <div class="q">你以为你只输入了 15 个字？它前面已经有了 15000 字。你实际输入的是 15000 + 15 个字，它才能给你这么漂亮的东西。</div>
+    <div class="who">—— 为什么一句「写个拜年短信」就能干得这么漂亮</div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🧠</span>行业内幕：DeepSeek 的脑子 + Claude 的「壳」</h3>
+    <p>豆包、Kimi、元宝、Claude、GPT、Gemini、Grok……你看到的任何智能体，都有一个元提示词在前面。很多人觉得「Claude 怎么这么好用、输出这么合我心意」——<mark>不只是模型能力强，是它的元提示词写得好</mark>。</p>
+    <p>所以现在很多开发人员的做法是：用 <b>DeepSeek</b>（因为便宜）当脑子，套上 <b>Claude 的元提示词</b>当身体——成本很低，出来的东西非常好用。</p>
+    <p class="dim">「直到看到提示词我才知道，原来他们写的是这些东西、原来有这么大量的约定。AI 的基本功，原来就是如此的清晰和简单——你看一遍，你也能会。」</p>
+  </div>
+</section>
+
+<!-- ================= PART divider ================= -->
+<div class="part-divider"><span class="pd">企 业 A I 化 · 方 法 论</span></div>
+
+<!-- ================= 05 架桥 ================= -->
+<section class="chapter" id="c5">
+  <div class="chap-head"><div class="chap-num">05</div><h2>架桥方法论：企业 AI 化的总路径</h2></div>
+  <p class="chap-lede">今天真正开始讲跟做事直接相关的了。上节课说到：我需要一份「企业 AI 智能体清单」。今天的问题是一个巨大的问题——<b>「我的企业如何 AI 化？」</b>你只输入这么短的上下文，它有可能做到吗？一定做不到。</p>
+
+  <div class="warn reveal">⚠️ 即便你把日报、群消息、公司产品材料、融资记录、新闻、IP 内容……都给它，它也一定会给你一个<b>让你看起来满意</b>的东西。但上节课讲过：<b>让你满意，和真正落地帮你把一个活干掉，是两件事。</b></div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🌉</span>真实的方法：像在峡谷之间架一座桥</h3>
+    <p>四川、贵州、云南的山区里，两山之间峡谷深达几百米，下面是轰隆隆的江水。一根比金箍棒还沉、重达上万吨的钢索，是怎么从这一端到那一端的？</p>
+    <div class="bridge">
+      <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf3e0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+          <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8175"/><stop offset="1" stop-color="#5c554b"/></linearGradient>
+        </defs>
+        <rect width="640" height="300" fill="url(#sky)" rx="12"/>
+        <path d="M0 300 L0 90 Q40 70 90 95 L150 130 Q170 150 165 300 Z" fill="url(#mt)"/>
+        <path d="M640 300 L640 80 Q600 65 550 92 L488 132 Q470 150 475 300 Z" fill="url(#mt)"/>
+        <path d="M165 300 Q320 250 475 300" fill="none" stroke="#bfd8f2" stroke-width="10" opacity=".6"/>
+        <path d="M120 108 Q320 60 520 104" fill="none" stroke="#c2410c" stroke-width="1.6" stroke-dasharray="5 4"/>
+        <path d="M120 118 Q320 78 520 114" fill="none" stroke="#b45309" stroke-width="3.5"/>
+        <path d="M120 130 Q320 96 520 126" fill="none" stroke="#26221d" stroke-width="7"/>
+        <g transform="translate(300,42)">
+          <rect x="-16" y="-3" width="32" height="6" rx="3" fill="#26221d"/>
+          <circle cx="-22" cy="0" r="6" fill="none" stroke="#26221d" stroke-width="2"/>
+          <circle cx="22" cy="0" r="6" fill="none" stroke="#26221d" stroke-width="2"/>
+          <line x1="0" y1="3" x2="6" y2="22" stroke="#c2410c" stroke-width="1.4"/>
+        </g>
+        <text x="320" y="30" text-anchor="middle" font-size="12" fill="#c2410c" font-weight="bold">① 无人机牵一根细绳飞过去</text>
+        <text x="320" y="72" text-anchor="middle" font-size="12" fill="#b45309" font-weight="bold">② 细绳经滑轮拉动更粗的绳</text>
+        <text x="320" y="150" text-anchor="middle" font-size="12" fill="#26221d" font-weight="bold">③ 层层拉动，直到万吨钢索跨越峡谷</text>
+        <text x="70" y="240" font-size="12" fill="#fff">你的公司</text>
+        <text x="510" y="240" font-size="12" fill="#fff">企业 AI 化</text>
+      </svg>
+      <div class="cap">先有无人机带一根很细的绳子飞过去 → 对面装上滑轮 → 细绳拉动粗绳 → 粗绳拉动更粗的 → 直到那根比金箍棒还沉的钢索跨过峡谷，桥就架起来了。</div>
+    </div>
+    <p><b>企业 AI 化就是这个过程：</b>一根细绳（一个简单的引导提示词）没法直接吊起整座桥（整个公司的 AI 化），但它可以一级一级地，把越来越重的东西拉过去。</p>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🪢</span>第一根细绳：两个不同的提问</h3>
+    <div class="vs">
+      <div class="col good"><span class="label">👔 老板问</span><p style="font-weight:700">「我的公司如何 AI 化？」</p><p>直播间里所有老板要去问的问题。</p></div>
+      <div class="col good"><span class="label">💼 负责人问</span><p style="font-weight:700">「我的业务如何 AI 化？」</p><p>各位 AI 负责人、业务负责人要去问的问题。</p></div>
+    </div>
+    <p>把「我的目标是 AI 化」告诉它，然后：<b>请你帮我拉出清单</b>。清单的要求不只是事项，<mark>每一项要对应到上下游是什么</mark>。</p>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🎬</span>什么叫上下游？以短视频运营为例</h3>
+    <p>你是做内容的，AI 帮你把业务拆出这样一条链路：</p>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><div class="stc"><h4>选题 → 方向</h4><p>确定这一条讲什么。</p></div></div>
+      <div class="step"><div class="n">2</div><div class="stc"><h4>方向 → 框架</h4><p>用框架把内容框起来。</p></div></div>
+      <div class="step"><div class="n">3</div><div class="stc"><h4>框架 → 文案 → 视频</h4><p>产出脚本，再到成片。</p></div></div>
+      <div class="step"><div class="n">4</div><div class="stc"><h4>最后的加工</h4><p>每一个环节过去是人做，现在我们希望 AI 来做。</p></div></div>
+    </div>
+    <div class="note">📐 <b>Skill 的公式：</b>输入（已找到的方向）＋ 中间的 1、2、3、4 过程 ＋ 输出（短视频文案）＝ <b>一个 Skill</b>。</div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🧵</span>绳子的递归：从一个问题到几百个文档</h3>
+    <p>你以为你在问「我的公司怎么 AI 化」，实际发生的是：</p>
+    <div class="flow teal">
+      <div class="step"><div class="n">1</div><div class="stc"><h4>细绳：引导提示词</h4><p>一个大问题 + 引导对话（上周发的智能体对话就是一个引导提示词），加上你投喂的各种物料。</p></div></div>
+      <div class="step"><div class="n">2</div><div class="stc"><h4>粗绳：智能体清单</h4><p>细绳只能推导出一根「相对粗的绳」——智能体清单。一根粗绳是由 N 多根细绳绑起来的。</p></div></div>
+      <div class="step"><div class="n">3</div><div class="stc"><h4>每根细绳再拆</h4><p>清单落到部门、落到某一件事。抽出一根（比如「选题」），又能拆解成 1、2、3、4、5；再抽一根，又拆成 1、2、3、4、5……</p></div></div>
+      <div class="step"><div class="n">4</div><div class="stc"><h4>钢索：几百个 Markdown 文档</h4><p>最后全部以 markdown 文档收尾。你的公司最终可能是<b>几百个 markdown 文档</b>——这就是那根能承重的钢索。</p></div></div>
+    </div>
+    <p class="dim">Skills、智能体、提示词——它们都只是工具。<mark>重点在于我们到底有多少活，每个活到底是什么标准。</mark></p>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🖥</span>搭好之后，基层员工的体验</h3>
+    <p>基层员工不需要写这些文档。对他来说，手里就是你们公司自己的<b>内网</b>：一个仅限公司 WiFi 访问的页面，点一点——「我要一个文案」——出来一个文案，跟老师讲的一模一样。</p>
+    <p class="dim">这才是企业 AI 化。它一定需要落到部门层面、落到事项级别的细节。有同学问「用 C 端工具训练行不行」——可以用，但那不是企业级部署。企业级最好自己搞一个数据库，用各种方式调用，甚至直接在数据库里跑，员工面前只呈现「一个按钮」。</p>
+  </div>
+</section>
+
+<!-- ================= 06 文案 ================= -->
+<div class="part-divider"><span class="pd">板 块 一 · 文 案</span></div>
+<section class="chapter" id="c6">
+  <div class="chap-head"><div class="chap-num">06</div><h2>文案：从选题方法论到「声纹」</h2></div>
+  <p class="chap-lede">清单拉完，落到具体一件事——比如「选题」。围绕选题，我们再搞一次引导提示词。老师课堂上直接口喷的原文如下。</p>
+
+  <div class="prompt reveal">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="t">选题 · 引导提示词（课堂原文）</span><button data-copy>复制</button></div>
+    <div class="body">现在你的目标是：围绕着我们的<b>选题业务</b>，帮我进行<b>方法论、步骤和产出标准</b>的梳理。
+
+接下来我们主要的方式是<b>你来向我提问</b>。根据我给你的东西，你可以进行追问，直到你认为已经把我的方法论追问清楚了。
+
+然后你帮我产出：在选题这件事情上（选题 AI 工程上），我要做的<b>具体事项</b>。</div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🔄</span>引导提示词之后，又是一轮对话</h3>
+    <p>它跟你要资料、跟你确认问题。你回答清楚之后，它给你的是什么？——<b>举一反三</b>。通过「引导提示词 + 对话 + 喂给它的物料」，我们最终得到：在选题下面一共有几件事情要做。比如第一件事：<mark>我们有哪些竞品在讲？数据怎么样？</mark></p>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🏆</span>跨行业借鉴：去更卷的行业找最佳实践</h3>
+    <p><b>案例背景：</b>有客户做文玩珠宝、沉香木材等。文玩珠宝是一个竞争相对没那么激烈的行业，但它的特征是——</p>
+    <div class="grid">
+      <div class="g"><span class="em">⚖️</span><h4>信息严重不对等</h4><p>专业度上，卖家对消费者几乎是碾压态势。</p></div>
+      <div class="g"><span class="em">🤔</span><h4>消费极其谨慎</h4><p>消费者容易盲从，决策过程非常复杂，需要大量搜索。</p></div>
+      <div class="g"><span class="em">🤝</span><h4>信任驱动追随</h4><p>他认为谁讲得有道理，就会跟谁建立信任，然后追随。</p></div>
+    </div>
+    <p>什么行业<b>既有同样的特征、竞争又足够激烈</b>？——<b>茶</b>。茶和珠宝在选题方法、选题原则、好内容的标准上接近一致。但茶行业更卷：在那里胜出需要 <b>95 分</b>的方法论；而在文玩珠宝，<b>80 分</b>就可以胜出。</p>
+    <div class="note">💡 所以要让 AI 去学（或我们自己去找）<b>顶尖方法</b>：不必局限在自己的行业——抽象出「哪些行业跟我们类似、但更卷」，去那个行业里找最佳实践，整理成 <b>《茶叶选题方法论.md》</b>，再喂给文玩珠宝公司用——降维打击。</div>
+    <p class="dim">老师补充的反例：珠宝客单价更高、评价标准更难掌握，在珠宝行业建立信任其实比茶行业更难——所以借鉴方向也可能倒过来。重点是「跨行业萃取」这个动作本身。</p>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">📝</span>1000 篇内容之后：不知道还能讲什么</h3>
+    <p>另一个真实情况：「我已经讲了 1000 个内容。我现在的问题不是不知道内容怎么做，而是<mark>不知道我还有什么可讲的</mark>。以茶行业为例：但凡讲到龙井——树种、型号、做法、冲泡方式——每一种方向我都已经讲过 10 篇以上了。我实在不知道该讲什么了。」</p>
+    <p><b>怎么办？</b>把这 1000 篇统一喂给 AI。但注意：要的<b>不是它们的共性</b>——而是通过这 1000 篇，<span class="kw">构建对博主本人的认知</span>，拆成一组文档：</p>
+    <table>
+      <tr><th>文档</th><th>回答的问题</th></tr>
+      <tr><td><b>博主身份描述.md</b></td><td>他是谁？（用 2 万字把他描述得足够清晰——这个活干完，一劳永逸，以后跟 AI 聊天再也不用解释博主是谁）</td></tr>
+      <tr><td><b>消费者画像.md</b></td><td>他面向谁？通过 AI 抽取 + 我们的喂养，做出「我们的消费者是谁」。</td></tr>
+      <tr><td><b>关系描述.md</b></td><td>我们与消费者的关系：我们提供什么价值？他跟随我们要学什么？他们身上的哪些需求，我们如何满足？</td></tr>
+      <tr><td><b>价值观.md</b></td><td>博主的价值观是什么？</td></tr>
+      <tr><td><b>方法论.md</b></td><td>他过去的方法是什么？</td></tr>
+      <tr><td><b>口头禅/口头语.md</b></td><td>他的语言习惯——这一份直接关系到「声纹」。</td></tr>
+    </table>
+    <div class="note">📄 <b>Markdown 是 AI 最喜欢吃的文件格式。</b>默认就用 .md 去做。有了这些文档，以后喂 AI 就不需要每次给那么多东西了。</div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">👃</span>AI 味鉴定学：为什么一眼就能看出是 AI 写的</h3>
+    <p>有些人做出来的文案——销售文案也好、内容文案也好——一眼就是 AI 写的，「肯定不是 Claude 写的，肯定是豆包写的」。为什么我们能闻出所谓的「豆包味」？因为 <b>AI 是有味道的，味道 = 语言特征</b>。</p>
+    <div class="vs">
+      <div class="col bad"><span class="label">🫘 豆包味</span><p>「接下来我将用最直接、最不绕弯子、最一针见血的方式回答你。」</p></div>
+      <div class="col bad"><span class="label">🌀 Claude 味</span><p>「思考到这里先停。」<br>「接下来我必须要追问你一个问题。」</p></div>
+    </div>
+    <p><b>AI 语言的四大特征：</b></p>
+    <div class="grid">
+      <div class="g"><span class="em">1️⃣</span><h4>大量排比句</h4><p>「这个是什么什么、那个是什么什么」……</p></div>
+      <div class="g"><span class="em">2️⃣</span><h4>「不是 X，而是 Y」</h4><p>「AI 对我们的改变不是单纯的工具，而是一场革命」。不是……而是……不是……而是……</p></div>
+      <div class="g"><span class="em">3️⃣</span><h4>夸张的比喻</h4><p>AI 特别爱用比喻，而且是没有任何意义的、夸张的比喻。</p></div>
+      <div class="g"><span class="em">4️⃣</span><h4>语言特别整齐均匀</h4><p>每 50 字当中必有一个观点/方法论。人不是这么讲话的——人是会啰嗦的、会来回说的。啰嗦是人味。</p></div>
+    </div>
+    <div class="note">🧹 <b>去 AI 味的方法：</b>理解了「AI 味 = 语言特征」，就可以在提示词里写禁令——「你给我的输出，<b>禁止排比句、禁止没有任何意义的比喻</b>……」逐条把特征禁掉。</div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🎙</span>终极目标：数字人 + 你的声纹</h3>
+    <p>今天要做的不是单纯写文案,而是让 AI 写出来的文案<b>跟你过去说的话一样</b>——以至于你只要放一个数字人在那儿,把文案给它,这个数字人就在用你的口头禅、你的价值观、面向你的受众输出。消费者看不出来,你的数据才会往上走。</p>
+    <p><b>什么叫声纹？</b>就像智能汽车:你说「你好,帮我打开空调」它就响应,别人说它就不听——因为它认得你的声音。<mark>口头语 + 语言特征,就构成了我们文本层面的声纹</mark>。</p>
+    <div class="warn">⚔️ <b>军备竞赛：</b>平台用 AI 审核 AI 味的文案并限流；我们用 AI 写、再用 AI 推理方法突破限流——AI 审 AI、AI 突破 AI，现在就是这样一个军备竞赛的关系。</div>
+  </div>
+</section>
+
+<!-- ================= 07 脑电波 ================= -->
+<section class="chapter" id="c7">
+  <div class="chap-head"><div class="chap-num">07</div><h2>从声纹到脑电波：总经理智能体</h2></div>
+  <p class="chap-lede">更好玩的玩法：把这些 markdown 文档全部合并起来。它就不只是「像你」了——它有没有可能沿着你的方式去思考？有没有办法把 IP 人的脑子直接「蒸馏」出来？</p>
+
+  <div class="card reveal">
+    <h3><span class="ico">🚗</span>先理解 L2 / L3：AI 的自动驾驶分级</h3>
+    <div class="vs">
+      <div class="col good"><span class="label">L2 · 辅助驾驶</span><p>AI 尽量帮你，<b>出了事算你的</b>。AI 产出 → 人工判断能不能用于业务。现在绝大多数企业该做的层级。</p></div>
+      <div class="col bad"><span class="label">L3 · 完全放手</span><p>出了任何事情 AI 自己负责。<b>不是 AI 做不到，是绝大多数人对 AI 的应用程度做不到。</b></p></div>
+    </div>
+    <p>老板，你希不希望有一个<b>总经理智能体</b>，替你对公司进行一些 L2 级别的决策？</p>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🧠</span>总经理智能体能干什么</h3>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><div class="stc"><h4>替你阅读公司的日报、周报，并给出反馈</h4><p>「这个我们公司已经实现了。」</p></div></div>
+      <div class="step"><div class="n">2</div><div class="stc"><h4>替你参加你原本不会参加的会</h4><p>销售团队开会，老板会参与吗？之前不可能。现在：把会议结论交给智能体——「这是我老板调教的智能体」。</p></div></div>
+    </div>
+    <p>这个智能体理解公司全局业务、理解老板有哪些资源、理解老板想要的彼岸是什么，甚至了解老板跟资方签了什么对赌——<mark>它就是老板的脑电波克隆出来的一个智能体</mark>。</p>
+    <p><b>它对销售会议给出的判断，一定不是「产品如何卖得更好」，而是：</b></p>
+    <p>① 你应该先跟产品部门打招呼——他们可能承接不了生产，你可能会遇到发不出货的问题。<br>
+    ② 你这样承诺，我们的产品达不到，可能造成退款。退款损失是公司承担的——你们销售部门干得漂亮，但对公司是损失。<b>你的收益是以其他部门的损失为代价的，这个事情不能做。</b></p>
+    <p class="dim">之前这种场景在公司内部可能实现吗？不可能——总经理不可能扎到一个销售团队去跟他们开会。今天，整个决策层的思考变成了「脑电波」，可以出现在任何一场会议里。</p>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🕵️</span>真实案例：用「退货率」在公司内部做侦探</h3>
+    <p>一家真实存在的公司（不方便说名字）发现：<b>退货率</b>不算最重要的指标，但恰恰是它——牵扯的部门最多、最复杂。老板问：能不能通过退货率在公司内部「做侦探」，发现规律，找到<b>全局最优</b>？</p>
+    <div class="note">🌐 <b>什么叫全局最优：</b>你这个部门挣 1 块钱，不能以其他部门亏 1 块钱为代价——不然从全局角度看，这件事是亏的。</div>
+    <p>做法（细节不便透露）：一个大量的喂养过程。最终产出的这个智能体，<mark>可能比老板还了解公司</mark>——因为老板只面向总监、最多到主管级别，而大量的业务事实发生在基层；主管由于自身视角和考量，一些事实永远不会呈现上来。倘若这些信息呈现给老板，他会发现：这是巨大的增长空间，这是一个巨大的业务 Bug。</p>
+    <p>现在他们把这块蒸馏出来之后：<b>每一个部门拿着总经理智能体创建一个自己的项目，对话直接跟「老板」聊。</b></p>
+  </div>
+
+  <div class="quote reveal">
+    <div class="q">之前叫 BOSS 直聘，现在叫 BOSS 直聊。这个事已经有公司做完了。</div>
+    <div class="who">—— 不是推理出来的，是已经落地的</div>
+  </div>
+</section>
+
+<!-- ================= 08 数据 ================= -->
+<div class="part-divider"><span class="pd">板 块 二 · 数 据</span></div>
+<section class="chapter" id="c8">
+  <div class="chap-head"><div class="chap-num">08</div><h2>数据分析：一家茶叶企业的订单实战</h2></div>
+  <p class="chap-lede">一家茶叶企业想对订单进行分析，要的结论是：<b>我们的 SKU 该如何定价？</b>定价需要满足两个条件——<b>好卖</b>，且<b>有利润</b>。沿着这个框架往下拆。</p>
+
+  <div class="card reveal">
+    <h3><span class="ico">📈</span>第一问：好卖怎么看？先拿到数据</h3>
+    <table>
+      <tr><th>渠道</th><th>获取方式</th></tr>
+      <tr><td>抖音（店铺首页）</td><td>抓取</td></tr>
+      <tr><td>小红书</td><td>抓取</td></tr>
+      <tr><td>微信小店</td><td><b>Codex 抓不了</b>——微信小店的反爬虫做得非常极致。但它提供 Excel 直接下载，手动导出即可。Claude 可以分析这些数据。</td></tr>
+    </table>
+    <p>拿到数据后，可以从这些角度分析「好卖」：</p>
+    <div class="grid">
+      <div class="g"><span class="em">🍂</span><h4>季节角度</h4><p>不同季节的表现。</p></div>
+      <div class="g"><span class="em">🏙</span><h4>城市角度</h4><p>地域分布。</p></div>
+      <div class="g"><span class="em">🔁</span><h4>复购角度</h4><p>一个品卖出去消费者再也不买，这家企业就完了。最好是：但凡买过这个品牌的人后来又买了什么——用户生命周期价值（LTV）变高，才叫好品。</p></div>
+      <div class="g"><span class="em">💰</span><h4>价格带</h4><p>古树单株卖 10 万块钱？你没量。</p></div>
+      <div class="g"><span class="em">📦</span><h4>库存 / 供应链稳定性</h4><p>卖得动还要供得上。</p></div>
+    </div>
+    <div class="warn">⚠️ 直接说「你帮我围绕这些数据进行分析」——它只能给你<b>一年级的水平</b>。把「分析需要覆盖季节表现、复购表现、价格带分布、利润贡献、拉新……」这些约束加上——它能给你 <b>3~5 年级的答案</b>。</div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🙋</span>这个约束过程要自己想吗？不需要。</h3>
+    <p>「我是自己去向它列这些维度吗？他们自己的店铺需要这样做吗？不需要。<b>我们只需要一个引导提示词。</b>」下面是课堂上口述的完整版本：</p>
+  </div>
+
+  <div class="prompt reveal">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="t">数据分析 · 引导提示词（课堂原文）</span><button data-copy>复制</button></div>
+    <div class="body">你现在看到的，是我帮你抓取到的我们店铺在<b>抖音、小红书</b>的订单数据，以及我手动补充的<b>微信小店</b>的所有订单。
+
+每一个平台的字段会有不同，你可以通过<b>语义分析</b>的形式理解：不同平台的字段，指的可能是同一个意思。你需要先把这三份电商平台的数据<b>清洗成一个大表格</b>，让我们能看到完整的总数据，以便于后续分析。
+
+接下来你要理解其中的每一个字段。你是一个<b>极其专业的数据分析师</b>，你的目的是通过数据分析，找到我们生意增长的公式：
+· 这里面有哪些<b>机会</b>是我们可能并没有看到的？
+· 有哪些<b>卡点</b>在阻碍我们的企业再增长 10 倍？
+· 有哪些<b>看似有利润、实际对我们是消耗</b>的？
+
+总之，你要先作为一个非常专业的数据分析师，为我产出一版数据分析的结论。你如果不知道怎么分析，可以先去 GitHub、或通过搜索商学院的文章，了解最先进的数据分析方法，应用到你的思路当中。
+
+<b>你现在要给我输出的，是一整个思路。</b></div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">💾</span>分析满意之后：固化成 Skill</h3>
+    <p>引导提示词 + 它看到的所有字段 → 产出一个非常好的数据分析框架 → 沿着框架分析 → 出结论。接下来最关键的一步：</p>
+  </div>
+
+  <div class="prompt reveal">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="t">固化 Skill · 提示词（课堂原文）</span><button data-copy>复制</button></div>
+    <div class="body">你刚才的数据分析思路是非常好的，产出的结论也确实很有洞察。
+
+我希望你把我们<b>从数据清洗到数据分析的整个过程</b>，帮我在本地<b>固化成一个 Skill</b>，让我下次可以直接调用。</div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🧾</span>第二问：有利润——成本怎么拆？</h3>
+    <p>每个订单目前只能看到收入。它能知道成本吗？不能。所以要约定拆解原则：<b>每一个订单，必然存在以下四项成本。</b></p>
+    <div class="grid">
+      <div class="g"><span class="em">①</span><h4>平台扣点</h4><p>各平台的抽成。</p></div>
+      <div class="g"><span class="em">②</span><h4>原材料成本</h4><p>实际采用的原材料克数 × 对应金价 = 实际消耗的材料成本。</p></div>
+      <div class="g"><span class="em">③</span><h4>包装成本</h4><p>每个订单必定有包装。每个 SPU 采用什么包装方案？——「这部分我会单独用一段 <b>20 分钟的录音</b>给你，把我们所有的包装方案讲清楚。」</p></div>
+      <div class="g"><span class="em">④</span><h4>运费</h4><p>运费平均多少钱；订单包含多个商品时，每个商品<b>均摊运费</b>——只有这样的逻辑，才能推导出「让用户多加购」的策略。</p></div>
+    </div>
+    <div class="warn">🚫 <b>课堂上最重的一条纪律：</b>「你去对应我们的电商订单，发现有一些是我没有讲到、或者模糊无法匹配的——你的原则是<b>不要进行任何的推理</b>。任何模糊的地方，首先要得到确认。不然你最终就会给我分析出一个错误的结论。」</div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🗂</span>再往下拆：全都是文档</h3>
+    <p>要算原材料成本，就需要知道：① 每个 SKU（其实是一个产品标题的名字）对应哪个产品？产品多少钱？② 它对应哪个包装方案？方案里有哪些包材？每个包材多少钱？</p>
+    <p>你会发现——<mark>这又是一个个文档</mark>（markdown 也好、csv 也好）。这里边每个东西都是文档。</p>
+    <div class="quote" style="margin:18px 0">
+      <div class="q">Skill 的本质是什么？是我在什么样的环节，该去调用哪一个文档，解决什么问题。</div>
+      <div class="who">—— 这就是为什么元提示词泄露让老师震惊：顶级实验室也是这么干的</div>
+    </div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">👻</span>数据分析的幻觉警告</h3>
+    <p>AI 一定会有幻觉，<b>尤其是在数据分析方向上</b>。直接丢给它一个表格让它分析，缺的是什么？缺的是<mark>每一个字段到底是什么意思、意味着什么</mark>。这个你要跟它讲清楚，它才能做出分析。</p>
+    <p class="dim">不然，它看似给了你一堆折线图、饼图、柱状图，你看了觉得「好像也有收获」——但那个东西抵达不了你商业的本质，抵达不了你真正痛的点，也回答不了「你的企业如何再增长 10 倍」的问题。</p>
+  </div>
+</section>
+
+<!-- ================= 09 销售 ================= -->
+<div class="part-divider"><span class="pd">板 块 三 · 销 售</span></div>
+<section class="chapter" id="c9">
+  <div class="chap-head"><div class="chap-num">09</div><h2>销售：抓取全量对话，还原销冠</h2></div>
+  <p class="chap-lede">「这个事情太简单了。」第一步只做一件事：抓取——利用 Codex，把所有人的对话先全部抓下来。提示词直接给你们。</p>
+
+  <div class="prompt reveal">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="t">销售第一步 · 抓取提示词（课堂原文）</span><button data-copy>复制</button></div>
+    <div class="body">现在你的任务是：去看我现在登录的微信号，把其中<b>所有的聊天记录</b>在我的本地进行<b>结构化的存储</b>。
+
+同时你要注意 <b>RAG 工程</b>——最好以方便 RAG 的形式帮我结构化存储，以方便我后面来检索和调用。</div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🔍</span>插播：什么是 RAG？为什么必须要它</h3>
+    <p><b>RAG 可以理解成一种「增强搜索」。</b>为什么需要？回到原理：</p>
+    <p>· 「可爱的小＿」这种短上下文，AI 推理极其快，用任何模型都没区别。<br>
+    · 但如果喂给它 <b>20 万字的销售材料</b>让它读完——极其占用带宽。上下文越长，分析越慢；光是理解你的任务和标准，就已经耗尽它全部的算力。</p>
+    <p class="dim">即便最强的模型，单次对话的推理上下文大约也就 2 万字量级。那些「百万上下文」看似记得前面所有的东西，最终越到后面幻觉越重。Codex 有个机制：当聊天达到一定长度（比如 10 万字），为了保证稳定输出，它会把前面的聊天记录蒸馏成约 5000 字的总结，腾出空间继续聊——你 20 多万字直接喂，它就崩了。</p>
+    <div class="flow teal">
+      <div class="step"><div class="n">1</div><div class="stc"><h4>先产出目录文档（readme）</h4><p>001 是什么语料、002 是什么语料、003 是什么语料……</p></div></div>
+      <div class="step"><div class="n">2</div><div class="stc"><h4>按需读取</h4><p>readme 告诉它：处理 A 情况去读 1、3、5；处理 B 情况去读 2、4、6。其余的 2、4、6、8、0 一直到 98 跟你没关系，不需要读。</p></div></div>
+    </div>
+    <p>它没有必要把 1~100 全部读一遍——先读 readme，再精准取用。<b>这就是 RAG：一种上下文的机制。</b></p>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🥇</span>第二步：告诉它——销冠是谁，业绩最差的是谁</h3>
+    <p><b>注意「稳定」这个标准：</b>不是上个月谁卖得最好。</p>
+    <p>· 销冠要<b>业绩稳定靠前</b>——稳定靠前才代表他不是靠客户爆单，也不是靠某个月线索质量、线索分配机制的调整而领先。<mark>一直领先，证明他的方法论最可萃取</mark>。<br>
+    · 业绩最差的也一样——要<b>稳定的差</b>。稳定的差，也是你对公司的价值。😄</p>
+  </div>
+
+  <div class="prompt reveal">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="t">销冠对比分析 · 提示词（课堂原文）</span><button data-copy>复制</button></div>
+    <div class="body">你现在要去对比我这两个员工（或这两组员工）<b>销售技巧的差异</b>：A 组是业绩最好的一组，B 组是业绩最差的一组。
+
+我希望你通过分析得出一些结论，包括：
+· 我们整个的销售链路，包含多少个过程（多少个转化目标 / 转化阶段）？
+· 在不同的转化阶段当中，分别都有哪一些<b>卡点和技巧</b>？
+· 在这些卡点当中，<b>业绩好的人是怎么做的？业绩差的人是怎么做的？</b>
+
+把<b>业务事实</b>呈现给我，让我来进行分析和校正。
+
+最后，你要帮我产出一个用来做<b>销售智能体的提示词</b>。</div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">🪜</span>对比之后得到什么</h3>
+    <p>我们有多少个<b>转化阶段</b> → 每个阶段的<b>目标</b> → 每个阶段的<b>手段</b> → 每个手段下面的<b>技巧</b>——一层一层拆下来，上面对应的就是「实力」。</p>
+    <div class="quote" style="margin:18px 0">
+      <div class="q">你跟它约定再多的规则，不如直接跟它说：销冠是这么写的。你先不用想什么「更好的」，先把销冠还原掉。</div>
+      <div class="who">—— 销售智能体的第一性原理</div>
+    </div>
+    <p class="dim">（这里再展开还有很多可讲，但一场会议不一定能消化——方法论部分到此为止。）</p>
+  </div>
+
+  <div class="note reveal">🌏 课堂提问插播：<b>跨境选品的 Skill？</b>「我们正在做，但每一家的情况都不太一样，我们对不同客户有细分的不同方法。<b>通用的东西永远只能给你 60 分的答案</b>——通往 80 分、100 分的部分，一定是由你自己的提示词、你自己的上下文决定的。」</div>
+</section>
+
+<!-- ================= 10 QA ================= -->
+<div class="part-divider"><span class="pd">现 场 问 答</span></div>
+<section class="chapter" id="c10">
+  <div class="chap-head"><div class="chap-num">10</div><h2>提问环节：五个现场问题</h2></div>
+  <p class="chap-lede">「给大家 2 分钟组织自己的问题。」以下是现场问答的完整整理。</p>
+
+  <div class="card reveal">
+    <h3><span class="ico">❓</span>Q1 · 做战略策划，需要给 AI 提供哪些资料？</h3>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><div class="stc"><h4>先让 AI 理解你当下的业务</h4><p>把你的现状喂给它。</p></div></div>
+      <div class="step"><div class="n">2</div><div class="stc"><h4>理解目标</h4><p>你要去哪。</p></div></div>
+      <div class="step"><div class="n">3</div><div class="stc"><h4>让它找到顶尖的战略规划方法论</h4><p>先搜索「顶尖的战略顾问是如何工作的」，把方法论引用下来，向你复述一遍——这样它那边就是一个顶尖顾问了。</p></div></div>
+      <div class="step"><div class="n">4</div><div class="stc"><h4>约束拆解颗粒度，落到行动</h4><p>你要跟它约束：拆到什么样的颗粒度。「战略这个东西太容易『糊』了——<b>战略就是无人机上绑的那根绳，它是很容易断的</b>。聊战略的目的，还是为了落到技巧、落到行动上。」</p></div></div>
+      <div class="step"><div class="n">5</div><div class="stc"><h4>不擅长表达？变成引导式提问</h4><p>「接下来我们变成引导式的提问，你可以向我不断地追问。」——咱们的人生缩影智能体就是这么做的：20 个追问的问题。</p></div></div>
+    </div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">❓</span>Q2 · 输出清单之后，根据每个智能体再追问吗？</h3>
+    <p>是的，已经有客户在这么做了：<b>每一个部门拿到自己的智能体清单，接着往下追问</b>，把自己的标准全部「问」给 AI。</p>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">❓</span>Q3 · 品牌找代运营公司，也能分析出智能体清单吗？</h3>
+    <p><b>但凡是做事，它就有步骤、就有标准。只要有步骤和标准，你就能做出清单。</b>只不过有一些不是以智能体的形式呈现，而是以 markdown 文档的形式呈现。</p>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">💾</span>Q4 · 关于「芯片」：Skill 不是手，是手册</h3>
+    <p>Markdown 文档，老师一般叫做<b>「芯片」</b>——它没有输入和输出任务的要求，只是<mark>承载做事情的方式</mark>。现在你也可以把它叫做 Skill。</p>
+    <p>很多人对 Skill 的理解有问题：把它当成「一双手」。<b>其实它不是手，它是手册。</b></p>
+    <div class="note">🎨 <b>审美芯片案例：</b>一位设计师自己做品牌，风格非常特殊、消费者粘性非常高，但他的选品方法论跟市面上大多数人不同——是自己策划的。让他跟 AI 聊了 20 个品：这个品我觉得好，好在哪？1、2、3、4，你学到了吗？我们的用户是这样夸的；退货的原因是这样……20 轮对话，持续两三周（不断推翻重来），最终得出一份<b>「老板的审美芯片」</b>。拿着这个芯片插入设计师提案的智能体里，输出就能保证符合老板的标准。</div>
+  </div>
+
+  <div class="card reveal">
+    <h3><span class="ico">❓</span>Q5 · 企业 AI 化搭配什么 AI 软件 / 模型最合适？</h3>
+    <p>对于年度客户，「我们会帮大家搭一个」（还在内化中，先别当承诺）。年度客户的需求不是关键场景击穿，而是整个公司组织 AI 化——这种情况最好的方案是<b>直接搭一个网页（内网）</b>：</p>
+    <p>· 在你们自己那里用，不用担心员工离职带走；<br>
+    · 各种「芯片」之间可以来回串，效率更高。</p>
+    <p><b>结论：企业 AI 化，自己搭是比较合适的。</b></p>
+  </div>
+</section>
+
+<!-- ================= 11 金句墙 ================= -->
+<section class="chapter" id="c11">
+  <div class="chap-head"><div class="chap-num">11</div><h2>全课金句墙</h2></div>
+  <p class="chap-lede">一页带走这堂课。</p>
+  <div class="wall reveal">
+    <div class="w">不存在所谓的理解，只有推理。前面的字越多，越约束后面的不可能。</div>
+    <div class="w">AI 本身就拥有整个世界。我们的这双手，才是决定产出物的关键。</div>
+    <div class="w">玩 AI，玩的就是上下文。</div>
+    <div class="w">让你满意，和真正落地帮你干掉一个活，是两件事。</div>
+    <div class="w">你以为你输入了 15 个字，其实是 15000 + 15 个字。</div>
+    <div class="w">Skills、智能体、提示词都只是工具。重点是我们到底有多少活，每个活是什么标准。</div>
+    <div class="w">Markdown 是 AI 最喜欢吃的文件格式。</div>
+    <div class="w">通用的东西永远只能给你 60 分。通往 80 分、100 分的，是你自己的上下文。</div>
+    <div class="w">Skill 的本质：在什么环节，调用哪个文档，解决什么问题。</div>
+    <div class="w">Skill 不是手，是手册。</div>
+    <div class="w">任何模糊的地方首先要得到确认，不要进行任何推理。</div>
+    <div class="w">你先不用想更好的，先把销冠还原掉。</div>
+    <div class="w">战略就是无人机上绑的那根绳，很容易断。聊战略是为了落到行动。</div>
+    <div class="w">之前叫 BOSS 直聘，现在叫 BOSS 直聊。</div>
+    <div class="w">AI 的基本功如此清晰和简单——你看一遍，你也能会。</div>
+    <div class="w">同行当中没人比我更强，我只能去别的行业里借鉴。</div>
+  </div>
+
+  <div class="quote reveal" style="margin-top:30px">
+    <div class="q">好，感谢大家的收听。我们扣 886，结束今天的会议好不好？很高兴能帮到你们。拜拜。👋</div>
+    <div class="who">—— 考拉老师 · 01:37:18 下课</div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <b>销售、文案、数据的 AI 工作原理</b> · 可视化课程笔记<br>
+  依据 2026-06-25 课程逐字稿完整整理 · 主讲：考拉老师<br>
+  <span style="font-size:12px;opacity:.7">逐字稿中的口误与语音转写误差已按上下文校正 · 本页仅供学习交流</span>
+</footer>
+
+<button id="toc-btn" aria-label="目录">☰</button>
+<nav id="toc">
+  <a href="#c0"><b>00</b>课程背景</a>
+  <a href="#c1"><b>01</b>推理，不是理解</a>
+  <a href="#c2"><b>02</b>上下文决定一切</a>
+  <a href="#c3"><b>03</b>引导提示词</a>
+  <a href="#c4"><b>04</b>元提示词泄露</a>
+  <a href="#c5"><b>05</b>架桥方法论</a>
+  <a href="#c6"><b>06</b>文案与声纹</a>
+  <a href="#c7"><b>07</b>总经理智能体</a>
+  <a href="#c8"><b>08</b>数据分析实战</a>
+  <a href="#c9"><b>09</b>销售·还原销冠</a>
+  <a href="#c10"><b>10</b>现场问答</a>
+  <a href="#c11"><b>11</b>金句墙</a>
+</nav>
+
+<script>
+// scroll progress
+const prog=document.getElementById('progress');
+addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+},{passive:true});
+// toc
+const btn=document.getElementById('toc-btn'),toc=document.getElementById('toc');
+btn.onclick=()=>toc.classList.toggle('open');
+toc.querySelectorAll('a').forEach(a=>a.onclick=()=>toc.classList.remove('open'));
+document.addEventListener('click',e=>{if(!toc.contains(e.target)&&e.target!==btn)toc.classList.remove('open')});
+// reveal on scroll
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+// probability bars animate
+const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%');io2.unobserve(e.target)}}),{threshold:.3});
+document.querySelectorAll('.bars').forEach(el=>io2.observe(el));
+// copy buttons
+document.querySelectorAll('[data-copy]').forEach(b=>{
+  b.onclick=()=>{
+    const txt=b.closest('.prompt').querySelector('.body').innerText;
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{
+      b.textContent='已复制 ✓';setTimeout(()=>b.textContent='复制',1600);
+    }).catch(()=>{
+      const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+      b.textContent='已复制 ✓';setTimeout(()=>b.textContent='复制',1600);
+    });
+  };
+});
+</script>
+</body>
+</html>
